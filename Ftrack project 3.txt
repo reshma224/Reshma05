@@ -1,0 +1,140 @@
+import java.util.*;
+
+// Abstract class for game entities
+abstract class GameEntity {
+    protected int position;
+
+    public int getPosition() {
+        return position;
+    }
+
+    public abstract void move(int steps);
+}
+
+// Player class with inheritance
+class Player extends GameEntity {
+    private String name;
+
+    public Player(String name) {
+        this.name = name;
+        this.position = 1;
+    }
+
+    @Override
+    public void move(int steps) {
+        if (position + steps <= 100) {
+            position += steps;
+        }
+    }
+
+    public void setPosition(int newPosition) {
+        position = newPosition;
+    }
+
+    public boolean hasWon() {
+        return position == 100;
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+
+// Board class with encapsulation
+class Board {
+    private Map<Integer, Integer> jumps = new HashMap<>();
+
+    public Board() {
+        jumps.put(3, 22);
+        jumps.put(5, 8);
+        jumps.put(11, 26);
+        jumps.put(17, 4);
+        jumps.put(19, 7);
+        jumps.put(20, 29);
+        jumps.put(27, 1);
+        jumps.put(21, 9);
+    }
+
+    public int getNewPosition(int position) {
+        return jumps.getOrDefault(position, position);
+    }
+
+    public boolean isLadder(int position) {
+        return jumps.containsKey(position) && jumps.get(position) > position;
+    }
+
+    public boolean isSnake(int position) {
+        return jumps.containsKey(position) && jumps.get(position) < position;
+    }
+}
+
+// Dice interface for polymorphism
+interface Dice {
+    int roll();
+}
+
+class StandardDice implements Dice {
+    public int roll() {
+        return (int)(Math.random() * 6) + 1;
+    }
+}
+
+// Main game class with exception handling
+public class SnakeAndLadderGame {
+    private Board board;
+    private Dice dice;
+    private Player player;
+    private Scanner scanner;
+
+    public SnakeAndLadderGame() {
+        board = new Board();
+        dice = new StandardDice();
+        player = new Player("Player 1");
+        scanner = new Scanner(System.in);
+    }
+
+    public void start() {
+        System.out.println(" Welcome to Snake and Ladder, " + player.getName() + "!");
+
+        while (!player.hasWon()) {
+            try {
+                System.out.print("Press Enter to roll the dice...");
+                scanner.nextLine(); // waits for Enter
+
+                int roll = dice.roll();
+                System.out.println("You rolled a " + roll);
+
+                player.move(roll);
+                int newPosition = player.getPosition();
+                System.out.println("You moved to " + newPosition);
+
+                int finalPosition = board.getNewPosition(newPosition);
+                if (finalPosition != newPosition) {
+                    if (board.isLadder(newPosition)) {
+                        System.out.println(" Ladder! Climb up to " + finalPosition);
+                    } else if (board.isSnake(newPosition)) {
+                        System.out.println("Snake! Slide down to " + finalPosition);
+                    }
+                    player.setPosition(finalPosition);
+                }
+            } catch (InputMismatchException ime) {
+                System.out.println(" Please press Enter only. No typing needed.");
+                scanner.nextLine(); // clear the wrong input
+            } catch (Exception e) {
+                System.out.println(" Something went wrong: " + e.getMessage());
+                break; // exit the game if unexpected error occurs
+            }
+        }
+
+        if (player.hasWon()) {
+            System.out.println(" Congratulations, " + player.getName() + "! You reached 100!");
+        }
+
+        scanner.close();
+    }
+
+    public static void main(String[] args) {
+        SnakeAndLadderGame game = new SnakeAndLadderGame();
+        game.start();
+    }
+}

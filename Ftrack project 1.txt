@@ -1,0 +1,46 @@
+import java.util.Scanner;
+
+ class Snake {
+    public static void main(String[] args) {
+        int[] board = new int[101];
+        Scanner scanner = new Scanner(System.in);
+        int position = 1;
+
+        
+        board[3] = 22;
+        board[5] = 8;
+        board[11] = 26;
+        board[17] = 4;
+        board[19] = 7;
+        board[20] = 29;
+        board[27] = 1;
+        board[21] = 9;
+
+        System.out.println(" Welcome to Snake and Ladder!");
+        while (position < 100) {
+            System.out.print("Press Enter to roll the dice...");
+            scanner.nextLine();
+            int dice = (int)(Math.random() * 6) + 1;
+            System.out.println("You rolled a " + dice);
+
+            if (position + dice <= 100) {
+                position += dice;
+                System.out.println("You moved to " + position);
+
+                if (board[position] != 0) {
+                    if (board[position] > position) {
+                        System.out.println(" Ladder! Climb up to " + board[position]);
+                    } else {
+                        System.out.println(" Snake! Slide down to " + board[position]);
+                    }
+                    position = board[position];
+                }
+            } else {
+                System.out.println("Roll too high to move. Stay at " + position);
+            }
+        }
+
+        System.out.println(" Congratulations! You reached 100!");
+        scanner.close();
+    }
+}
